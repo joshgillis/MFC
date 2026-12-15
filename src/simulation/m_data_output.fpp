@@ -2029,10 +2029,8 @@ contains
     !> Create D/, open the Lagrangian output files, and write the initial output, from the restart point (save_count, qtime).
     impure subroutine s_initialize_lag_output(save_count, qtime)
 
-        integer, intent(in)          :: save_count
-        real(wp), intent(in)         :: qtime
-        character(len=11), parameter :: headers(17) = [character(len=11)::'currentTime','particleID', 'x', 'y', 'z', 'Vx', 'Vy', &
-                  & 'Vz', 'Fp_x', 'Fp_y', 'Fp_z', 'radius', 'vFx_at_p', 'vFy_at_p', 'vFz_at_p', 'rhoF_at_p', 'temperature']
+        integer, intent(in)  :: save_count
+        real(wp), intent(in) :: qtime
 
         call s_create_D_dir()
 
@@ -2055,8 +2053,9 @@ contains
             if (save_count > 0 .and. t_save > 0._wp) next_write_time = t_save*ceiling(qtime/t_save)
             if (particle_params%write_void_evol) call s_open_void_evol
             if (particle_params%write_particles) then
-                call s_open_lag_evol('particle', merge(17, 25, precision == 1), headers(1:merge(17, 16, &
-                                     & particle_params%heat_transfer > 0)))
+                call s_open_lag_evol('particle', merge(17, 25, precision == 1), [character(len=11)::'currentTime','particleID', &
+                                     & 'x', 'y', 'z', 'Vx', 'Vy', 'Vz', 'Fp_x', 'Fp_y', 'Fp_z', 'radius', 'vFx_at_p', 'vFy_at_p', &
+                                     & 'vFz_at_p', 'rhoF_at_p', pack(['temperature'], particle_params%heat_transfer > 0)])
             end if
             ! Particles are smeared onto the grid by now
             if (save_count == 0 .and. particle_params%write_void_evol) call s_write_void_evol(qtime, &
